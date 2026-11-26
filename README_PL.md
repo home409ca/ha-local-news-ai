@@ -84,8 +84,8 @@ Skopiuj [automation_example.yaml](automation_example.yaml) do edytora YAML autom
 
 1. Utwórz publiczne repozytorium GitHub `ha-local-news-ai`. Dodaj krótki opis i tematy `home-assistant`, `hacs` oraz `rss`.
 2. W [manifest.json](custom_components/local_news_ai/manifest.json) zamień `OWNER` w adresach dokumentacji i zgłoszeń na właściciela repozytorium. Dodaj rzeczywisty login opiekuna do `codeowners`. Uzupełnij właściciela praw w [LICENSE](LICENSE).
-3. Prześlij **zawartość** folderu `ha-local-news-ai` do katalogu głównego repozytorium, łącznie z `.github`. Wersja integracji to już `1.0.0`.
-4. W **Releases → Draft a new release** utwórz znacznik i wydanie `v1.0.0`. Tekst zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md). HACS pobiera pliki integracji z wydania, więc osobny plik ZIP do release jest zbędny.
+3. Prześlij **zawartość** folderu `ha-local-news-ai` do katalogu głównego repozytorium, łącznie z `.github`. Wersja integracji to już `1.0.1`.
+4. W **Releases → Draft a new release** utwórz znacznik i wydanie `v1.0.1`. Tekst zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md). HACS pobiera pliki integracji z wydania, więc osobny plik ZIP do release jest zbędny.
 5. Dodaj opublikowany adres do HACS jako repozytorium niestandardowe typu **Integracja** i wykonaj próbę instalacji.
 
 Testy są uruchamiane w GitHub Actions na Linuksie. Lokalnie na Linuksie, z Pythonem 3.14, wykonaj `python -m pip install -r requirements_test.txt`, a potem `python -m pytest`. Testy zastępują odpowiedź Gemini lokalnym wynikiem.

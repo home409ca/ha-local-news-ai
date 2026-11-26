@@ -5,11 +5,7 @@ import json
 import re
 
 from homeassistant.components.conversation import ConversationEntityFeature
-from homeassistant.const import (
-    ATTR_SUPPORTED_FEATURES,
-    STATE_UNAVAILABLE,
-    STATE_UNKNOWN,
-)
+from homeassistant.const import ATTR_SUPPORTED_FEATURES, STATE_UNAVAILABLE
 from homeassistant.helpers import entity_registry as er
 
 from .articles import Article
@@ -31,7 +27,8 @@ def agent_error(hass, agent: str | None) -> str | None:
         return "no_agent_selected"
     registered = er.async_get(hass).async_get(agent)
     state = hass.states.get(agent)
-    if not registered or not state or state.state in {STATE_UNKNOWN, STATE_UNAVAILABLE}:
+    # A fresh conversation entity has no last activity, so its state is unknown.
+    if not registered or state is None or state.state == STATE_UNAVAILABLE:
         return "agent_unavailable"
     if registered.domain != "conversation" or registered.platform != GEMINI_PLATFORM:
         return "agent_is_not_google_gemini"

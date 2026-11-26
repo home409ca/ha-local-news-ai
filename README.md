@@ -78,12 +78,12 @@ Copy [automation_example.yaml](automation_example.yaml) into an automation’s Y
 - **Output quality**. Gemini’s summaries and classifications depend on the supplied evidence. Each published article retains its original title and link. One integration instance supports up to 20 feeds from public HTTP(S) addresses.
 - **Data sent to Gemini**. The official agent receives the configured area, public headline and short source text.
 
-## Publish v1.0.0
+## Publish v1.0.1
 
 1. Create a public GitHub repository named `ha-local-news-ai`. Add a short description and the topics `home-assistant`, `hacs` and `rss`.
 2. In [manifest.json](custom_components/local_news_ai/manifest.json), replace `OWNER` in the documentation and issue URLs with your GitHub account or organization. Add the maintainer’s real GitHub handle to `codeowners`. Fill in the copyright holder in [LICENSE](LICENSE).
-3. Upload the **contents** of the `ha-local-news-ai` folder to the repository root, including `.github`. The manifest version is already `1.0.0`.
-4. In **Releases → Draft a new release**, create and publish the tag `v1.0.0`. Use [CHANGELOG.md](CHANGELOG.md) for the release notes. HACS downloads the integration files from the release, so a separate release ZIP is unnecessary.
+3. Upload the **contents** of the `ha-local-news-ai` folder to the repository root, including `.github`. The manifest version is already `1.0.1`.
+4. In **Releases → Draft a new release**, create and publish the tag `v1.0.1`. Use [CHANGELOG.md](CHANGELOG.md) for the release notes. HACS downloads the integration files from the release, so a separate release ZIP is unnecessary.
 5. Add the public repository in HACS as an **Integration** and perform a test installation.
 
 The GitHub Actions workflow runs tests on Linux. To run them yourself on Linux with Python 3.14, use `python -m pip install -r requirements_test.txt` and then `python -m pytest`. Gemini’s response is mocked in the test suite.

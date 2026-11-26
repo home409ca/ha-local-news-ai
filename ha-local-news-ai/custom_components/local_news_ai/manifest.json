@@ -1,0 +1,20 @@
+{
+  "domain": "local_news_ai",
+  "name": "Local News AI",
+  "after_dependencies": [
+    "google_generative_ai_conversation"
+  ],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [
+    "conversation"
+  ],
+  "documentation": "https://github.com/OWNER/ha-local-news-ai",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/OWNER/ha-local-news-ai/issues",
+  "requirements": [
+    "defusedxml==0.7.1"
+  ],
+  "version": "1.0.1"
+}

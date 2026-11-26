@@ -1,0 +1,10 @@
+refresh: {}
+analyze: {}
+mark_read:
+  fields:
+    article_id:
+      required: true
+      example: 459a7f657cb7ec04ca3582221f65131697d2109f7fc8dd47ef27821f75c60de3
+      selector:
+        text:
+clear_history: {}

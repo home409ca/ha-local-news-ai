@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Allow Gemini agents with no prior conversation activity to run their first analysis.
+
 ## 1.0.0
 
 - Added configurable RSS and Atom feeds with local prioritization and article deduplication.

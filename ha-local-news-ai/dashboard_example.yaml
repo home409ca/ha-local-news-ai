@@ -1,0 +1,41 @@
+title: Local News AI
+views:
+  - title: Wiadomości
+    path: local-news
+    cards:
+      - type: entities
+        entities:
+          - sensor.local_news_last_update
+          - sensor.local_news_ai_last_analysis
+          - sensor.local_news_important_count
+          - sensor.local_news_critical_count
+      - type: markdown
+        title: Najważniejsze wiadomości
+        entity_id:
+          - sensor.local_news_latest
+          - sensor.local_news_ai_last_analysis
+        content: |
+          {% set error = state_attr('sensor.local_news_ai_last_analysis', 'analysis_error') %}
+          {% set messages = {
+            'agent_unavailable': 'Wybrany agent Gemini jest niedostępny.',
+            'no_agent_selected': 'Wybierz agenta Gemini w opcjach integracji.',
+            'disable_device_control_for_agent': 'Wyłącz sterowanie urządzeniami w agencie Gemini.',
+            'gemini_timeout': 'Upłynął czas oczekiwania na odpowiedź Gemini.',
+            'invalid_gemini_response': 'Gemini zwrócił odpowiedź w niepoprawnym formacie.',
+            'history_unavailable': 'Analiza wstrzymana. Historia jest niedostępna.'
+          } %}
+          {% if error %}
+          {{ messages.get(error, 'Błąd analizy. Szczegóły znajdziesz przy encji ostatniego cyklu.') }}
+          {% endif %}
+
+          {% set articles = state_attr('sensor.local_news_latest', 'articles') or [] %}
+          {% if not articles %}
+          Brak wiadomości spełniających próg ważności.
+          {% endif %}
+          {% for article in articles %}
+          <h3>{{ article.title | e }}</h3>
+          <p>{{ article.summary | e }}</p>
+          <p><strong>{{ article.importance }}/5 · {{ article.region | e }}</strong>
+          · <a href="{{ article.url | e }}">{{ article.source | e }} — artykuł</a>
+          {% if article.read %} · przeczytano{% endif %}</p>
+          {% endfor %}

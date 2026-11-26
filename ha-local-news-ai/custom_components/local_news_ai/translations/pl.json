@@ -1,0 +1,148 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Konfiguracja Local News AI",
+        "data": {
+          "agent": "Agent konwersacyjny Gemini",
+          "ai_enabled": "Włącz analizę AI",
+          "default_feeds": "Użyj zweryfikowanych źródeł domyślnych",
+          "feed_url": "Adres dodatkowego kanału RSS lub Atom"
+        },
+        "description": "Wybierz istniejącego agenta Gemini z wyłączonym sterowaniem urządzeniami. Możesz najpierw skonfigurować RSS, a agenta wybrać później."
+      }
+    },
+    "error": {
+      "invalid_url": "Wpisz pełny publiczny adres HTTP lub HTTPS.",
+      "invalid_name": "Wpisz nazwę źródła o długości do 100 znaków.",
+      "duplicate_name": "Ta nazwa źródła jest już używana.",
+      "duplicate_feed": "Ten kanał jest już skonfigurowany.",
+      "invalid_area": "Wpisz obszar zainteresowania o długości do 240 znaków.",
+      "invalid_number": "Wpisz liczbę całkowitą z dozwolonego zakresu.",
+      "agent_is_not_google_gemini": "Wybierz encję konwersacyjną Google Gemini.",
+      "disable_device_control_for_agent": "Wyłącz sterowanie Home Assistant w wybranym agencie Gemini."
+    },
+    "abort": {
+      "single_instance_allowed": "Integracja Local News AI jest już skonfigurowana."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opcje Local News AI",
+        "menu_options": {
+          "settings": "Ustawienia ogólne",
+          "add_feed": "Dodaj źródło",
+          "edit_feed": "Edytuj źródło",
+          "remove_feed": "Usuń źródło"
+        }
+      },
+      "settings": {
+        "title": "Ustawienia ogólne",
+        "data": {
+          "agent": "Agent konwersacyjny Gemini",
+          "area": "Obszar zainteresowania",
+          "ai_enabled": "Włącz analizę AI",
+          "fetch_excerpt": "Pobierz krótki fragment, gdy opis w kanale jest skąpy",
+          "rss_interval": "Odstęp między pobraniami RSS",
+          "ai_interval": "Minimalny odstęp między cyklami AI",
+          "history_days": "Czas przechowywania historii",
+          "max_age": "Maksymalny wiek artykułu do analizy",
+          "batch_size": "Maksymalna liczba artykułów w cyklu AI",
+          "min_importance": "Minimalna ważność do publikacji"
+        }
+      },
+      "add_feed": {
+        "title": "Dodaj źródło",
+        "data": {
+          "name": "Nazwa źródła",
+          "url": "Adres RSS lub Atom",
+          "enabled": "Włączony",
+          "priority": "Priorytet źródła (5 to najwyższy)"
+        }
+      },
+      "edit_feed": {
+        "title": "Edytuj źródło",
+        "data": {
+          "feed": "Źródło"
+        }
+      },
+      "feed_details": {
+        "title": "Edytuj dane źródła",
+        "data": {
+          "name": "Nazwa źródła",
+          "url": "Adres RSS lub Atom",
+          "enabled": "Włączony",
+          "priority": "Priorytet źródła (5 to najwyższy)"
+        }
+      },
+      "remove_feed": {
+        "title": "Usuń źródło",
+        "data": {
+          "feed": "Źródło"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Wpisz pełny publiczny adres HTTP lub HTTPS.",
+      "invalid_name": "Wpisz nazwę źródła o długości do 100 znaków.",
+      "duplicate_name": "Ta nazwa źródła jest już używana.",
+      "duplicate_feed": "Ten kanał jest już skonfigurowany.",
+      "invalid_area": "Wpisz obszar zainteresowania o długości do 240 znaków.",
+      "invalid_number": "Wpisz liczbę całkowitą z dozwolonego zakresu.",
+      "agent_is_not_google_gemini": "Wybierz encję konwersacyjną Google Gemini.",
+      "disable_device_control_for_agent": "Wyłącz sterowanie Home Assistant w wybranym agencie Gemini."
+    },
+    "abort": {
+      "too_many_feeds": "Możesz skonfigurować do 20 źródeł."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "important_count": {
+        "name": "Liczba ważnych wiadomości"
+      },
+      "latest": {
+        "name": "Najnowsza wiadomość"
+      },
+      "critical_count": {
+        "name": "Liczba krytycznych wiadomości"
+      },
+      "last_update": {
+        "name": "Ostatnia aktualizacja RSS"
+      },
+      "last_analysis": {
+        "name": "Ostatni cykl Gemini"
+      }
+    },
+    "binary_sensor": {
+      "critical": {
+        "name": "Krytyczne wiadomości"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Pobierz kanały RSS",
+      "description": "Pobiera teraz włączone kanały wiadomości."
+    },
+    "analyze": {
+      "name": "Przeanalizuj oczekujące artykuły",
+      "description": "Rozpoczyna cykl AI, jeśli minął skonfigurowany odstęp."
+    },
+    "mark_read": {
+      "name": "Oznacz artykuł jako przeczytany",
+      "description": "Zapisuje status przeczytania opublikowanego artykułu.",
+      "fields": {
+        "article_id": {
+          "name": "Identyfikator artykułu",
+          "description": "Pole id z atrybutu articles encji najnowszych wiadomości."
+        }
+      }
+    },
+    "clear_history": {
+      "name": "Wyczyść historię wiadomości",
+      "description": "Usuwa treść wiadomości i zachowuje tymczasowe identyfikatory do wykrywania duplikatów."
+    }
+  }
+}

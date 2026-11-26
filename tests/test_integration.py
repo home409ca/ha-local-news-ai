@@ -26,6 +26,7 @@ from custom_components.local_news_ai.gemini import AnalysisError, parse_reply
 from homeassistant.components.conversation import agent_manager
 from homeassistant.components.conversation import services as conversation_services
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
+from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import SupportsResponse
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
@@ -73,7 +74,7 @@ def news(index: int, *, age=1, dated=True, description=None) -> Article:
     )
 
 
-def register_agent(hass, handler=None, features=0):
+def register_agent(hass, handler=None, features=0, state="ready"):
     entity = er.async_get(hass).async_get_or_create(
         "conversation",
         GEMINI_PLATFORM,
@@ -81,7 +82,7 @@ def register_agent(hass, handler=None, features=0):
         suggested_object_id="news_gemini",
     )
     assert entity.entity_id == AGENT
-    hass.states.async_set(AGENT, "ready", {"supported_features": features})
+    hass.states.async_set(AGENT, state, {"supported_features": features})
     if handler is not None:
         hass.services.async_register(
             "conversation",
@@ -204,6 +205,15 @@ async def test_agent_unavailable_while_rss_keeps_working(news_hass, fetch):
     assert entry.runtime_data.data["last_analysis"] is None
     assert fetch.await_count == 2
 
+
+async def test_explicitly_unavailable_agent_is_skipped(news_hass, fetch):
+    hass = news_hass
+    entry = await setup(hass)
+    handler = AsyncMock(return_value=reply())
+    register_agent(hass, handler, state=STATE_UNAVAILABLE)
+    await action(hass, "analyze")
+    handler.assert_not_awaited()
+    assert entry.runtime_data.data["analysis_error"] == "agent_unavailable"
 
 async def test_blocks_device_control(news_hass, fetch):
     hass = news_hass
@@ -363,7 +373,7 @@ async def test_uncommitted_claim_does_not_call_gemini(news_hass, fetch):
 async def test_official_conversation_action_contract(news_hass, fetch):
     hass = news_hass
     entry = await setup(hass)
-    register_agent(hass)
+    register_agent(hass, state=STATE_UNKNOWN)
     result = SimpleNamespace(as_dict=lambda: reply())
     with (
         patch.object(agent_manager, "async_get_agent", return_value=object()),
