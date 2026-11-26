@@ -1,0 +1,17 @@
+alias: Local News AI — krytyczna wiadomość
+description: Powiadomienie po opublikowaniu nowego artykułu o ważności 5.
+triggers:
+  - trigger: event
+    event_type: local_news_ai_article_published
+    event_data:
+      importance: 5
+actions:
+  - action: notify.mobile_app_replace_me
+    data:
+      title: "{{ trigger.event.data.title }}"
+      message: "{{ trigger.event.data.summary }}"
+      data:
+        tag: "{{ trigger.event.data.id }}"
+        url: "{{ trigger.event.data.url }}"
+        clickAction: "{{ trigger.event.data.url }}"
+mode: queued

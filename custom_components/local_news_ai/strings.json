@@ -1,0 +1,148 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Local News AI",
+        "data": {
+          "agent": "Gemini conversation agent",
+          "ai_enabled": "Enable AI analysis",
+          "default_feeds": "Use verified default sources",
+          "feed_url": "Additional RSS or Atom URL"
+        },
+        "description": "Choose an existing Gemini agent with device control disabled. You may set up RSS first and select an agent later."
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an absolute public HTTP or HTTPS URL.",
+      "invalid_name": "Enter a source name of up to 100 characters.",
+      "duplicate_name": "This source name is already in use.",
+      "duplicate_feed": "This feed is already configured.",
+      "invalid_area": "Enter an area of up to 240 characters.",
+      "invalid_number": "Enter a whole number within the allowed range.",
+      "agent_is_not_google_gemini": "Select a Google Gemini conversation entity.",
+      "disable_device_control_for_agent": "Disable Home Assistant control in the selected Gemini agent."
+    },
+    "abort": {
+      "single_instance_allowed": "Local News AI is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Local News AI options",
+        "menu_options": {
+          "settings": "General settings",
+          "add_feed": "Add a source",
+          "edit_feed": "Edit a source",
+          "remove_feed": "Remove a source"
+        }
+      },
+      "settings": {
+        "title": "General settings",
+        "data": {
+          "agent": "Gemini conversation agent",
+          "area": "Area of interest",
+          "ai_enabled": "Enable AI analysis",
+          "fetch_excerpt": "Fetch a short excerpt if the feed description is sparse",
+          "rss_interval": "RSS refresh interval",
+          "ai_interval": "Minimum interval between AI batches",
+          "history_days": "History retention",
+          "max_age": "Maximum article age for AI",
+          "batch_size": "Maximum articles per AI batch",
+          "min_importance": "Minimum importance for publication"
+        }
+      },
+      "add_feed": {
+        "title": "Add a source",
+        "data": {
+          "name": "Source name",
+          "url": "RSS or Atom URL",
+          "enabled": "Enabled",
+          "priority": "Source priority (5 is highest)"
+        }
+      },
+      "edit_feed": {
+        "title": "Edit a source",
+        "data": {
+          "feed": "Source"
+        }
+      },
+      "feed_details": {
+        "title": "Edit source details",
+        "data": {
+          "name": "Source name",
+          "url": "RSS or Atom URL",
+          "enabled": "Enabled",
+          "priority": "Source priority (5 is highest)"
+        }
+      },
+      "remove_feed": {
+        "title": "Remove a source",
+        "data": {
+          "feed": "Source"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Enter an absolute public HTTP or HTTPS URL.",
+      "invalid_name": "Enter a source name of up to 100 characters.",
+      "duplicate_name": "This source name is already in use.",
+      "duplicate_feed": "This feed is already configured.",
+      "invalid_area": "Enter an area of up to 240 characters.",
+      "invalid_number": "Enter a whole number within the allowed range.",
+      "agent_is_not_google_gemini": "Select a Google Gemini conversation entity.",
+      "disable_device_control_for_agent": "Disable Home Assistant control in the selected Gemini agent."
+    },
+    "abort": {
+      "too_many_feeds": "You can configure up to 20 sources."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "important_count": {
+        "name": "Important local news count"
+      },
+      "latest": {
+        "name": "Latest local news"
+      },
+      "critical_count": {
+        "name": "Critical local news count"
+      },
+      "last_update": {
+        "name": "Last RSS update"
+      },
+      "last_analysis": {
+        "name": "Last Gemini batch"
+      }
+    },
+    "binary_sensor": {
+      "critical": {
+        "name": "Critical local news"
+      }
+    }
+  },
+  "services": {
+    "refresh": {
+      "name": "Refresh RSS",
+      "description": "Fetch the enabled news feeds now."
+    },
+    "analyze": {
+      "name": "Analyze pending articles",
+      "description": "Start an AI batch if the configured interval has elapsed."
+    },
+    "mark_read": {
+      "name": "Mark an article as read",
+      "description": "Save the read flag for a published article.",
+      "fields": {
+        "article_id": {
+          "name": "Article ID",
+          "description": "The id from the latest news sensor’s articles attribute."
+        }
+      }
+    },
+    "clear_history": {
+      "name": "Clear news history",
+      "description": "Delete news content and retain short-lived deduplication fingerprints."
+    }
+  }
+}
