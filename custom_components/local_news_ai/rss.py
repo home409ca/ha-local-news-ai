@@ -223,15 +223,13 @@ def parse_feed(body: bytes, feed: Feed, final_url: str, now: datetime) -> list[A
         keys = [url_key]
         if guid := fields.get("guid") or fields.get("id"):
             keys.append(fingerprint(f"guid:{feed_key}:{guid}"))
-        description = plain_text(
-            next(
-                (
-                    fields[key]
-                    for key in ("description", "summary", "encoded", "content")
-                    if key in fields
-                ),
-                "",
-            )
+        description = next(
+            (
+                text
+                for key in ("encoded", "content", "description", "summary")
+                if (text := plain_text(fields.get(key, "")))
+            ),
+            "",
         )[:MAX_TEXT]
         published = _date(
             fields.get("pubdate")

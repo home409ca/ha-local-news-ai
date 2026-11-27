@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Local News AI zbiera wiadomości z RSS i Atom. Korzysta z agenta Google Gemini skonfigurowanego w Home Assistant, aby skracać newsy po polsku, zastępować clickbait konkretnymi tytułami i oceniać znaczenie wydarzeń. Domyślny obszar to Podleszany, Mielec, powiat mielecki, Podkarpacie i Polska. Wiadomości światowe trafiają do zestawienia przy ważności 5/5.
+Local News AI zbiera wiadomości z RSS i Atom. Korzysta z agenta Google Gemini skonfigurowanego w Home Assistant, aby zamieniać clickbait w samodzielne polskie paski wiadomości i oceniać znaczenie wydarzeń. Domyślny obszar to Podleszany, Mielec, powiat mielecki, Podkarpacie i Polska. Wiadomości światowe trafiają do zestawienia przy ważności 5/5.
 
 ## Instalacja przez HACS
 
@@ -44,7 +44,7 @@ W opcjach możesz też dodać zweryfikowany [kanał Rzeczpospolitej](https://www
 | Historia | 30 dni |
 | Fragmenty stron | Wyłączone |
 
-Pierwsza zaplanowana analiza rusza po upływie interwału AI. Akcja ręczna może uruchomić ją wcześniej, jeśli w kolejce są artykuły i od ostatniego cyklu minął wymagany odstęp. Gemini dostaje tytuł i opis do 2500 znaków łącznie w nowym kontekście. Opcjonalnie integracja czyta do 96 KiB odpowiedzi HTML, gdy opis jest krótki. Kanał ma limit 512 KiB i 75 pozycji na pobranie. Artykuły bez wiarygodnej daty lub informacji do streszczenia są pomijane przez AI.
+Pierwsza zaplanowana analiza rusza po upływie interwału AI. Akcja ręczna może uruchomić ją wcześniej, jeśli w kolejce są artykuły i od ostatniego cyklu minął wymagany odstęp. Gemini dostaje oryginalny tytuł i treść z kanału (opis, jeśli kanał udostępnia tylko opis) do 2500 znaków łącznie w nowym kontekście. Opcjonalnie integracja czyta do 96 KiB odpowiedzi HTML, gdy opis jest krótki. Kanał ma limit 512 KiB i 75 pozycji na pobranie. Artykuły bez wiarygodnej daty lub informacji do napisania konkretnego nagłówka są pomijane przez AI.
 
 Integracja zapisuje próbę przed wywołaniem Gemini. Timeout, błędna odpowiedź i restart po rozpoczęciu próby nie powodują ponownego wysłania tego artykułu. Niewysłane pozycje mogą przejść do następnego cyklu, jeśli mieszczą się w limicie wieku. Tożsamości zapisów usuniętych z widocznej historii wygasają po maksymalnie 30 dniach. Usunięcie całej integracji kasuje także te identyfikatory.
 
@@ -61,10 +61,13 @@ Integracja zapisuje próbę przed wywołaniem Gemini. Timeout, błędna odpowied
 
 Skopiuj zawartość [dashboard_example.yaml](dashboard_example.yaml) do edytora konfiguracji YAML pustego dashboardu lub dodaj obie karty do istniejącego widoku. Używa standardowych kart **Encje** i **Markdown**. Jeśli Twoje identyfikatory encji się różnią, zaktualizuj je w przykładzie.
 
+W Kiosk Satellite z wtyczką **Zdjęcia, pogoda i wiadomości 1.3.0** wpisz `Local News AI` w polu **Źródło paska wiadomości**. Paski pochodzą z atrybutu `headlines` encji `sensor.local_news_important_count`. Zapisane tytuły są zachowane po aktualizacji. Nowy styl stosuje się do kolejnych analiz.
+
 ## Akcje i powiadomienia
 
 - `local_news_ai.refresh` pobiera aktywne kanały RSS.
 - `local_news_ai.analyze` uruchamia analizę z zachowaniem limitu okresu i liczby artykułów.
+- `local_news_ai.list_articles` zwraca w Narzędziach deweloperskich w zakładce **Akcje** wszystkie pozycje RSS zachowane w historii, także oczekujące i pominięte przez AI.
 - `local_news_ai.mark_read` przyjmuje pole `article_id` dostępne jako `id` w atrybucie `articles`.
 - `local_news_ai.clear_history` usuwa widoczną historię i pozostawia tymczasowe skróty deduplikacyjne przetworzonych pozycji. Akcja wymaga uprawnień administratora.
 
@@ -84,8 +87,8 @@ Skopiuj [automation_example.yaml](automation_example.yaml) do edytora YAML autom
 
 1. Utwórz publiczne repozytorium GitHub `ha-local-news-ai`. Dodaj krótki opis i tematy `home-assistant`, `hacs` oraz `rss`.
 2. W [manifest.json](custom_components/local_news_ai/manifest.json) zamień `OWNER` w adresach dokumentacji i zgłoszeń na właściciela repozytorium. Dodaj rzeczywisty login opiekuna do `codeowners`. Uzupełnij właściciela praw w [LICENSE](LICENSE).
-3. Prześlij **zawartość** folderu `ha-local-news-ai` do katalogu głównego repozytorium, łącznie z `.github`. Wersja integracji to już `1.0.1`.
-4. W **Releases → Draft a new release** utwórz znacznik i wydanie `v1.0.1`. Tekst zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md). HACS pobiera pliki integracji z wydania, więc osobny plik ZIP do release jest zbędny.
+3. Prześlij **zawartość** folderu `ha-local-news-ai` do katalogu głównego repozytorium, łącznie z `.github`. Wersja integracji to już `1.1.0`.
+4. W **Releases → Draft a new release** utwórz znacznik i wydanie `v1.1.0`. Tekst zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md). HACS pobiera pliki integracji z wydania, więc osobny plik ZIP do release jest zbędny.
 5. Dodaj opublikowany adres do HACS jako repozytorium niestandardowe typu **Integracja** i wykonaj próbę instalacji.
 
 Testy są uruchamiane w GitHub Actions na Linuksie. Lokalnie na Linuksie, z Pythonem 3.14, wykonaj `python -m pip install -r requirements_test.txt`, a potem `python -m pytest`. Testy zastępują odpowiedź Gemini lokalnym wynikiem.

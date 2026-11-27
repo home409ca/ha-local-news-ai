@@ -33,9 +33,5 @@ views:
           Brak wiadomości spełniających próg ważności.
           {% endif %}
           {% for article in articles %}
-          <h3>{{ article.title | e }}</h3>
-          <p>{{ article.summary | e }}</p>
-          <p><strong>{{ article.importance }}/5 · {{ article.region | e }}</strong>
-          · <a href="{{ article.url | e }}">{{ article.source | e }} — artykuł</a>
-          {% if article.read %} · przeczytano{% endif %}</p>
+          <p><a href="{{ article.url | e }}">{{ article.title | e }}</a></p>
           {% endfor %}

@@ -33,6 +33,16 @@ def rss_xml(
       </item></channel></rss>""".encode()
 
 
+def test_full_feed_content_is_used_when_supplied():
+    xml = rss_xml().replace(
+        b"</item>",
+        b'<content:encoded xmlns:content="urn:content">Pelna tresc artykulu.</content:encoded></item>',
+    )
+    assert (
+        parse_feed(xml, FEED, FEED.url, NOW)[0].description == "Pelna tresc artykulu."
+    )
+
+
 def test_parse_rss_atom_and_canonical_url():
     item = parse_feed(rss_xml("/report?utm_source=feed#part"), FEED, FEED.url, NOW)[0]
     assert item.url == "https://news.example/report?utm_source=feed"

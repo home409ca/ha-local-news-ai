@@ -2,7 +2,7 @@
 
 [Po polsku](README_PL.md)
 
-Local News AI collects RSS and Atom news in Home Assistant. It uses your existing Google Gemini conversation agent to rewrite clickbait headlines, summarize stories in Polish and score their importance. The default area covers Podleszany, Mielec, Mielec County, the Podkarpackie region and Poland. International stories appear at importance 5/5.
+Local News AI collects RSS and Atom news in Home Assistant. It uses your existing Google Gemini conversation agent to write self-contained Polish headlines and score their importance. The default area covers Podleszany, Mielec, Mielec County, the Podkarpackie region and Poland. International stories appear at importance 5/5.
 
 ## Install with HACS
 
@@ -42,7 +42,7 @@ You can also add the verified [Rzeczpospolita feed](https://www.rp.pl/rss_main) 
 | History | 30 days |
 | Article excerpts | Disabled |
 
-The first scheduled analysis runs after one AI interval. You can kick it off earlier with the manual action if the queue is non-empty and the cooldown has elapsed. Each article is a fresh conversation with at most 2,500 characters of source text. Optional excerpts read up to 96 KiB of HTML when a feed description is short. Feeds are limited to 512 KiB and 75 items per fetch. Articles need a usable publication date and enough evidence for AI.
+The first scheduled analysis runs after one AI interval. You can kick it off earlier with the manual action if the queue is non-empty and the cooldown has elapsed. Each article sends the original title and the supplied article text or feed description in a fresh conversation, up to 2,500 characters altogether. Optional excerpts read up to 96 KiB of HTML when a feed description is short. Feeds are limited to 512 KiB and 75 items per fetch. Articles need a usable publication date and enough evidence for AI.
 
 The integration saves an attempt before calling Gemini. Invalid responses, timeouts and restarts after an attempt do not send that article again. Fresh queued items can roll over to a later batch. Deduplication fingerprints expire after at most 30 days, including fingerprints kept after clearing visible history. Removing the whole integration deletes its Store data.
 
@@ -59,10 +59,13 @@ The integration saves an attempt before calling Gemini. Invalid responses, timeo
 
 Copy [dashboard_example.yaml](dashboard_example.yaml) into the raw YAML editor of a new dashboard or add its two cards to an existing view. It uses built-in Entities and Markdown cards. Update any entity IDs that Home Assistant assigned differently.
 
+In Kiosk Satellite with **Zdjęcia, pogoda i wiadomości 1.3.0**, enter `Local News AI` as the ticker source. It reads the `headlines` attribute of `sensor.local_news_important_count`. Saved titles are retained after upgrading. New analyses use the new headline format.
+
 ## Actions and notifications
 
 - `local_news_ai.refresh` fetches the enabled feeds immediately.
 - `local_news_ai.analyze` starts a batch subject to the configured interval and size limit.
+- `local_news_ai.list_articles` returns every retained RSS article, including pending and filtered items, in Developer Tools → Actions.
 - `local_news_ai.mark_read` takes an `article_id` from the `id` field in the latest sensor’s articles.
 - `local_news_ai.clear_history` is an administrator action that removes the visible history and retains short-lived deduplication fingerprints for processed items.
 
@@ -78,12 +81,12 @@ Copy [automation_example.yaml](automation_example.yaml) into an automation’s Y
 - **Output quality**. Gemini’s summaries and classifications depend on the supplied evidence. Each published article retains its original title and link. One integration instance supports up to 20 feeds from public HTTP(S) addresses.
 - **Data sent to Gemini**. The official agent receives the configured area, public headline and short source text.
 
-## Publish v1.0.1
+## Publish v1.1.0
 
 1. Create a public GitHub repository named `ha-local-news-ai`. Add a short description and the topics `home-assistant`, `hacs` and `rss`.
 2. In [manifest.json](custom_components/local_news_ai/manifest.json), replace `OWNER` in the documentation and issue URLs with your GitHub account or organization. Add the maintainer’s real GitHub handle to `codeowners`. Fill in the copyright holder in [LICENSE](LICENSE).
-3. Upload the **contents** of the `ha-local-news-ai` folder to the repository root, including `.github`. The manifest version is already `1.0.1`.
-4. In **Releases → Draft a new release**, create and publish the tag `v1.0.1`. Use [CHANGELOG.md](CHANGELOG.md) for the release notes. HACS downloads the integration files from the release, so a separate release ZIP is unnecessary.
+3. Upload the **contents** of the `ha-local-news-ai` folder to the repository root, including `.github`. The manifest version is already `1.1.0`.
+4. In **Releases → Draft a new release**, create and publish the tag `v1.1.0`. Use [CHANGELOG.md](CHANGELOG.md) for the release notes. HACS downloads the integration files from the release, so a separate release ZIP is unnecessary.
 5. Add the public repository in HACS as an **Integration** and perform a test installation.
 
 The GitHub Actions workflow runs tests on Linux. To run them yourself on Linux with Python 3.14, use `python -m pip install -r requirements_test.txt` and then `python -m pytest`. Gemini’s response is mocked in the test suite.

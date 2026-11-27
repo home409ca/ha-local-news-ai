@@ -2,7 +2,7 @@
 
 import probatio
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import callback
+from homeassistant.core import SupportsResponse, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.service import async_register_admin_service
 
@@ -25,6 +25,10 @@ def register_services(hass) -> None:
     async def analyze(_call):
         await coordinator().analyze_pending()
 
+    async def list_articles(_call):
+        articles = await coordinator().async_list_articles()
+        return {"count": len(articles), "articles": articles}
+
     async def mark_read(call):
         if not await coordinator().mark_read(call.data["article_id"]):
             raise ServiceValidationError("This article is not in the published history")
@@ -36,6 +40,13 @@ def register_services(hass) -> None:
     empty = probatio.Schema({})
     hass.services.async_register(DOMAIN, "refresh", refresh, schema=empty)
     hass.services.async_register(DOMAIN, "analyze", analyze, schema=empty)
+    hass.services.async_register(
+        DOMAIN,
+        "list_articles",
+        list_articles,
+        schema=empty,
+        supports_response=SupportsResponse.ONLY,
+    )
     hass.services.async_register(
         DOMAIN,
         "mark_read",

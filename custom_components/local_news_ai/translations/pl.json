@@ -130,6 +130,10 @@
       "name": "Przeanalizuj oczekujące artykuły",
       "description": "Rozpoczyna cykl AI, jeśli minął skonfigurowany odstęp."
     },
+    "list_articles": {
+      "name": "Pokaż wszystkie pobrane artykuły",
+      "description": "Zwraca wszystkie zachowane artykuły RSS, także te niewidoczne na dashboardzie."
+    },
     "mark_read": {
       "name": "Oznacz artykuł jako przeczytany",
       "description": "Zapisuje status przeczytania opublikowanego artykułu.",

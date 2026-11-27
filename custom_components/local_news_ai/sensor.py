@@ -44,7 +44,9 @@ class NewsSensor(CoordinatorEntity, SensorEntity):
     """Expose one value from the coordinator."""
 
     _attr_has_entity_name = True
-    _unrecorded_attributes = frozenset({"articles", "rss_errors", "rss_items"})
+    _unrecorded_attributes = frozenset(
+        {"articles", "headlines", "rss_errors", "rss_items"}
+    )
 
     def __init__(self, coordinator, description, entry_id):
         super().__init__(coordinator)
@@ -72,6 +74,8 @@ class NewsSensor(CoordinatorEntity, SensorEntity):
     def extra_state_attributes(self):
         data = self.coordinator.data
         match self.entity_description.key:
+            case "important_count":
+                return {"headlines": [article["title"] for article in data["articles"]]}
             case "latest":
                 return {"articles": data["articles"]}
             case "last_update":

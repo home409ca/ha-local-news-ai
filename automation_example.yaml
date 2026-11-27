@@ -8,8 +8,7 @@ triggers:
 actions:
   - action: notify.mobile_app_replace_me
     data:
-      title: "{{ trigger.event.data.title }}"
-      message: "{{ trigger.event.data.summary }}"
+      message: "{{ trigger.event.data.title }}"
       data:
         tag: "{{ trigger.event.data.id }}"
         url: "{{ trigger.event.data.url }}"

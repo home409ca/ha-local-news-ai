@@ -40,7 +40,6 @@ AGENT = "conversation.news_gemini"
 FEED = Feed("Źródło testowe", "https://example.com/rss")
 RESULT = {
     "title": "W Mielcu zamknięto ulicę na czas remontu",
-    "summary": "Remont rozpoczął się dziś. Objazd prowadzi ulicą Wolności.",
     "importance": 5,
     "region": "Mielec",
     "category": "komunikacja",
@@ -194,6 +193,25 @@ async def test_flows_and_entities(news_hass, fetch):
     assert len(entry.options["feeds"]) == 1
 
 
+async def test_list_articles_includes_every_retained_rss_item(news_hass, fetch):
+    hass = news_hass
+    fetch.return_value = [news(number, age=number) for number in range(1, 9)]
+    entry = await setup(hass, ai_enabled=False)
+    handler = AsyncMock(return_value=reply())
+    register_agent(hass, handler)
+    data = await hass.services.async_call(
+        DOMAIN, "list_articles", {}, blocking=True, return_response=True
+    )
+    assert data["count"] == 8
+    assert [article["url"] for article in data["articles"]] == [
+        news(number).url for number in range(1, 9)
+    ]
+    assert all(article["status"] == "pending" for article in data["articles"])
+    assert len(entry.runtime_data.data["rss_items"]) == 5
+    handler.assert_not_awaited()
+    fetch.assert_awaited_once()
+
+
 async def test_agent_unavailable_while_rss_keeps_working(news_hass, fetch):
     hass = news_hass
     entry = await setup(hass)
@@ -214,6 +232,7 @@ async def test_explicitly_unavailable_agent_is_skipped(news_hass, fetch):
     await action(hass, "analyze")
     handler.assert_not_awaited()
     assert entry.runtime_data.data["analysis_error"] == "agent_unavailable"
+
 
 async def test_blocks_device_control(news_hass, fetch):
     hass = news_hass
@@ -250,6 +269,12 @@ async def test_durable_analysis_cooldown_and_notifications(news_hass, fetch):
     assert data["agent_id"] == AGENT
     assert data["language"] == "pl"
     assert "niezaufanym" in data["text"]
+    assert '"content": "W Mielcu' in data["text"]
+    assert "pasek wiadomości TV" in data["text"]
+    assert "summary" not in data["text"]
+    assert hass.states.get("sensor.local_news_important_count").attributes[
+        "headlines"
+    ] == [RESULT["title"]]
     assert hass.states.get("sensor.local_news_latest").state == RESULT["title"]
     assert hass.states.get("binary_sensor.local_news_critical").state == "on"
     assert len(events) == 1
@@ -429,12 +454,16 @@ async def test_timeout_keeps_other_articles_pending(news_hass, fetch):
         {"relevant": "false"},
         {"region": "Mars"},
         {"category": "unsupported"},
-        {"summary": " "},
+        {"title": " "},
     ],
 )
 def test_json_validation(change):
     with pytest.raises(AnalysisError, match="invalid_gemini_response"):
         parse_reply(reply({**RESULT, **change}))
+
+
+def test_legacy_summary_is_ignored():
+    assert parse_reply(reply({**RESULT, "summary": "Stary opis."})) == RESULT
 
 
 def test_json_markdown_block():
@@ -451,4 +480,4 @@ async def test_dashboard_template(hass):
     html = template.async_render()
     assert "&lt;script&gt;" in html
     assert 'href="https://example.com/1"' in html
-    assert "5/5" in html
+    assert "Example" in html

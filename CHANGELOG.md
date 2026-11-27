@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Generate self-contained news headlines and expose them for Kiosk Satellite.
+- Prefer article content supplied by RSS or Atom when available.
+
+## 1.0.2
+
+- Added an action to return all retained RSS articles without calling Gemini.
+
 ## 1.0.1
 
 - Allow Gemini agents with no prior conversation activity to run their first analysis.

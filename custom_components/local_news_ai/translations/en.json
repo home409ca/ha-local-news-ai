@@ -130,6 +130,10 @@
       "name": "Analyze pending articles",
       "description": "Start an AI batch if the configured interval has elapsed."
     },
+    "list_articles": {
+      "name": "List all downloaded articles",
+      "description": "Return all RSS articles retained in Local News AI, including those outside the dashboard."
+    },
     "mark_read": {
       "name": "Mark an article as read",
       "description": "Save the read flag for a published article.",

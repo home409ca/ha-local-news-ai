@@ -384,6 +384,20 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
         self.data = self.snapshot()
         self.async_update_listeners()
 
+    async def async_list_articles(self) -> list[dict]:
+        """Export the retained RSS articles regardless of their analysis status."""
+        articles = self.history.articles if self._storage_ok else self._volatile
+
+        def export():
+            ordered = sorted(
+                (row for row in articles.values() if row.status != "identity"),
+                key=lambda row: row.when,
+                reverse=True,
+            )
+            return [row.public_data() for row in ordered]
+
+        return await self.hass.async_add_executor_job(export)
+
     async def mark_read(self, article_id: str) -> bool:
         """Persist the read flag for an existing published record."""
         async with self._data_lock:
