@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+- Fill the Kiosk Satellite ticker to a configurable target of 1–15 headlines using stored analyses, with dates on older items.
+
 ## 1.1.0
 
 - Generate self-contained news headlines and expose them for Kiosk Satellite.

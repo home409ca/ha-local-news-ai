@@ -116,7 +116,9 @@ async def analyze(hass, agent: str, area: str, article: Article, evidence: str) 
         "5 zagrożenie lub wyjątkowo poważne skutki), region (jedno z: "
         f"{', '.join(REGIONS)}; wybierz zasięg wydarzenia), category (jedno z: "
         f"{', '.join(CATEGORIES)}), is_clickbait i relevant (wartości logiczne). "
-        "Daj pierwszeństwo wydarzeniom z najbliższych miejsc. Tematy światowe pokazuj tylko "
+        "Daj pierwszeństwo wydarzeniom z najbliższych miejsc. Przy wystarczającej ilości faktów "
+        "ustaw relevant na true także dla użytecznych wiadomości regionalnych i ogólnopolskich. "
+        "Tematy światowe pokazuj tylko "
         "przy wyjątkowym znaczeniu (5). Jeżeli brakuje faktów potrzebnych do konkretnego nagłówka, "
         f"ustaw relevant na false.\nMateriał źródłowy (JSON):\n{source}"
     )

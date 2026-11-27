@@ -49,6 +49,7 @@
           "history_days": "History retention",
           "max_age": "Maximum article age for AI",
           "batch_size": "Maximum articles per AI batch",
+          "ticker_count": "Number of headlines in the ticker",
           "min_importance": "Minimum importance for publication"
         }
       },

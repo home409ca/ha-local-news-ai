@@ -59,7 +59,7 @@ The integration saves an attempt before calling Gemini. Invalid responses, timeo
 
 Copy [dashboard_example.yaml](dashboard_example.yaml) into the raw YAML editor of a new dashboard or add its two cards to an existing view. It uses built-in Entities and Markdown cards. Update any entity IDs that Home Assistant assigned differently.
 
-In Kiosk Satellite with **Zdjęcia, pogoda i wiadomości 1.3.0**, enter `Local News AI` as the ticker source. It reads the `headlines` attribute of `sensor.local_news_important_count`. Saved titles are retained after upgrading. New analyses use the new headline format.
+In Kiosk Satellite with **Zdjęcia, pogoda i wiadomości 1.3.0**, enter `Local News AI` as the ticker source. It reads the `headlines` attribute of `sensor.local_news_important_count`. Set **Number of headlines in the ticker** under general options (1–15, default 10). The ticker fills the available slots with recent analyzed items below the configured threshold, including regional and national stories. It can then use older headlines from history with their dates displayed. The ticker may be shorter when too few usable results have been analyzed. The importance-5 requirement for world news still applies. Filling the ticker uses stored results. New analyses use the new headline format.
 
 ## Actions and notifications
 
@@ -81,12 +81,12 @@ Copy [automation_example.yaml](automation_example.yaml) into an automation’s Y
 - **Output quality**. Gemini’s summaries and classifications depend on the supplied evidence. Each published article retains its original title and link. One integration instance supports up to 20 feeds from public HTTP(S) addresses.
 - **Data sent to Gemini**. The official agent receives the configured area, public headline and short source text.
 
-## Publish v1.1.0
+## Publish v1.2.0
 
 1. Create a public GitHub repository named `ha-local-news-ai`. Add a short description and the topics `home-assistant`, `hacs` and `rss`.
 2. In [manifest.json](custom_components/local_news_ai/manifest.json), replace `OWNER` in the documentation and issue URLs with your GitHub account or organization. Add the maintainer’s real GitHub handle to `codeowners`. Fill in the copyright holder in [LICENSE](LICENSE).
-3. Upload the **contents** of the `ha-local-news-ai` folder to the repository root, including `.github`. The manifest version is already `1.1.0`.
-4. In **Releases → Draft a new release**, create and publish the tag `v1.1.0`. Use [CHANGELOG.md](CHANGELOG.md) for the release notes. HACS downloads the integration files from the release, so a separate release ZIP is unnecessary.
+3. Upload the **contents** of the `ha-local-news-ai` folder to the repository root, including `.github`. The manifest version is already `1.2.0`.
+4. In **Releases → Draft a new release**, create and publish the tag `v1.2.0`. Use [CHANGELOG.md](CHANGELOG.md) for the release notes. HACS downloads the integration files from the release, so a separate release ZIP is unnecessary.
 5. Add the public repository in HACS as an **Integration** and perform a test installation.
 
 The GitHub Actions workflow runs tests on Linux. To run them yourself on Linux with Python 3.14, use `python -m pip install -r requirements_test.txt` and then `python -m pytest`. Gemini’s response is mocked in the test suite.

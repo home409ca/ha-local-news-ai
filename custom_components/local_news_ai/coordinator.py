@@ -10,6 +10,7 @@ from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.util import dt as dt_util
 
 from . import gemini, rss
 from .articles import Article, Feed, from_iso, words
@@ -313,19 +314,66 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
             )
             return updated
 
-    def _accepted(self, row: Article) -> bool:
+    @staticmethod
+    def _eligible_for_display(row: Article) -> bool:
         return (
             row.status == "analyzed"
             and row.analysis["relevant"]
-            and row.analysis["importance"] >= self.settings["min_importance"]
             and (row.analysis["region"] != "świat" or row.analysis["importance"] == 5)
         )
+
+    def _accepted(self, row: Article) -> bool:
+        return (
+            self._eligible_for_display(row)
+            and row.analysis["importance"] >= self.settings["min_importance"]
+        )
+
+    def _ticker_headlines(
+        self, ranked: list[Article], visible: list[Article], now: datetime
+    ) -> list[str]:
+        limit = self.settings["ticker_count"]
+        cutoff = now - timedelta(hours=self.settings["max_age"])
+        threshold = self.settings["min_importance"]
+        reserve = sorted(
+            (
+                row
+                for row in visible
+                if self._eligible_for_display(row)
+                and row.analysis["importance"] < threshold
+            ),
+            key=lambda row: (
+                -row.analysis["importance"],
+                REGIONS.index(row.analysis["region"]),
+                -row.when.timestamp(),
+            ),
+        )
+        groups = (
+            (row for row in ranked if row.when >= cutoff),
+            (row for row in reserve if row.when >= cutoff),
+            (row for row in ranked if row.when < cutoff),
+            (row for row in reserve if row.when < cutoff),
+        )
+        headlines = []
+        seen = set()
+        for group in groups:
+            for row in group:
+                title = row.analysis["title"]
+                if title in seen:
+                    continue
+                seen.add(title)
+                if row.when < cutoff:
+                    title = f"{dt_util.as_local(row.when):%d.%m} · {title}"
+                headlines.append(title)
+                if len(headlines) == limit:
+                    return headlines
+        return headlines
 
     def snapshot(self) -> dict:
         """Build a bounded snapshot of published articles and source status."""
         visible = list(
             (self.history.articles if self._storage_ok else self._volatile).values()
         )
+        now = datetime.now(UTC)
         accepted = [row for row in visible if self._accepted(row)]
         ranked = sorted(
             accepted,
@@ -356,12 +404,11 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
             analysis_error = agent_issue or self.ai_error
         return {
             "articles": [row.public_data() for row in ranked[:MAX_DISPLAY]],
+            "headlines": self._ticker_headlines(ranked, visible, now),
             "latest": newest.analysis["title"] if newest else None,
             "important_count": len(accepted),
             "critical_count": sum(row.analysis["importance"] == 5 for row in accepted),
-            "pending_count": len(self._pending(datetime.now(UTC)))
-            if self._storage_ok
-            else 0,
+            "pending_count": len(self._pending(now)) if self._storage_ok else 0,
             "rss_item_count": sum(row.status != "identity" for row in visible),
             "rss_items": [
                 {

@@ -49,6 +49,7 @@
           "history_days": "Czas przechowywania historii",
           "max_age": "Maksymalny wiek artykułu do analizy",
           "batch_size": "Maksymalna liczba artykułów w cyklu AI",
+          "ticker_count": "Liczba nagłówków na pasku",
           "min_importance": "Minimalna ważność do publikacji"
         }
       },

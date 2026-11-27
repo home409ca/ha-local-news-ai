@@ -75,7 +75,7 @@ class NewsSensor(CoordinatorEntity, SensorEntity):
         data = self.coordinator.data
         match self.entity_description.key:
             case "important_count":
-                return {"headlines": [article["title"] for article in data["articles"]]}
+                return {"headlines": data["headlines"]}
             case "latest":
                 return {"articles": data["articles"]}
             case "last_update":

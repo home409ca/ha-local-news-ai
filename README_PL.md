@@ -61,7 +61,7 @@ Integracja zapisuje próbę przed wywołaniem Gemini. Timeout, błędna odpowied
 
 Skopiuj zawartość [dashboard_example.yaml](dashboard_example.yaml) do edytora konfiguracji YAML pustego dashboardu lub dodaj obie karty do istniejącego widoku. Używa standardowych kart **Encje** i **Markdown**. Jeśli Twoje identyfikatory encji się różnią, zaktualizuj je w przykładzie.
 
-W Kiosk Satellite z wtyczką **Zdjęcia, pogoda i wiadomości 1.3.0** wpisz `Local News AI` w polu **Źródło paska wiadomości**. Paski pochodzą z atrybutu `headlines` encji `sensor.local_news_important_count`. Zapisane tytuły są zachowane po aktualizacji. Nowy styl stosuje się do kolejnych analiz.
+W Kiosk Satellite z wtyczką **Zdjęcia, pogoda i wiadomości 1.3.0** wpisz `Local News AI` w polu **Źródło paska wiadomości**. Paski pochodzą z atrybutu `headlines` encji `sensor.local_news_important_count`. W ustawieniach ogólnych możesz wybrać **Liczbę nagłówków na pasku** od 1 do 15 (domyślnie 10). Najpierw trafiają tam świeże wiadomości spełniające próg, następnie świeże wiadomości o niższej ważności, w tym regionalne i krajowe. Brakujące miejsca uzupełniają starsze nagłówki z historii, oznaczone datą. Jeśli w historii jest za mało trafnych wyników, pasek pokazuje tyle, ile już przeanalizowano. Wiadomości światowe nadal wymagają oceny 5. Ta funkcja dotyczy listy pasków i korzysta z zapisanych wyników, więc nie wywołuje Gemini. Nowy styl stosuje się do kolejnych analiz.
 
 ## Akcje i powiadomienia
 
@@ -87,8 +87,8 @@ Skopiuj [automation_example.yaml](automation_example.yaml) do edytora YAML autom
 
 1. Utwórz publiczne repozytorium GitHub `ha-local-news-ai`. Dodaj krótki opis i tematy `home-assistant`, `hacs` oraz `rss`.
 2. W [manifest.json](custom_components/local_news_ai/manifest.json) zamień `OWNER` w adresach dokumentacji i zgłoszeń na właściciela repozytorium. Dodaj rzeczywisty login opiekuna do `codeowners`. Uzupełnij właściciela praw w [LICENSE](LICENSE).
-3. Prześlij **zawartość** folderu `ha-local-news-ai` do katalogu głównego repozytorium, łącznie z `.github`. Wersja integracji to już `1.1.0`.
-4. W **Releases → Draft a new release** utwórz znacznik i wydanie `v1.1.0`. Tekst zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md). HACS pobiera pliki integracji z wydania, więc osobny plik ZIP do release jest zbędny.
+3. Prześlij **zawartość** folderu `ha-local-news-ai` do katalogu głównego repozytorium, łącznie z `.github`. Wersja integracji to już `1.2.0`.
+4. W **Releases → Draft a new release** utwórz znacznik i wydanie `v1.2.0`. Tekst zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md). HACS pobiera pliki integracji z wydania, więc osobny plik ZIP do release jest zbędny.
 5. Dodaj opublikowany adres do HACS jako repozytorium niestandardowe typu **Integracja** i wykonaj próbę instalacji.
 
 Testy są uruchamiane w GitHub Actions na Linuksie. Lokalnie na Linuksie, z Pythonem 3.14, wykonaj `python -m pip install -r requirements_test.txt`, a potem `python -m pytest`. Testy zastępują odpowiedź Gemini lokalnym wynikiem.

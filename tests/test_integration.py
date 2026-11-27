@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -18,6 +18,7 @@ from custom_components.local_news_ai.articles import (
     title_signature,
 )
 from custom_components.local_news_ai.const import (
+    DEFAULTS,
     DOMAIN,
     EVENT_PUBLISHED,
     GEMINI_PLATFORM,
@@ -31,6 +32,7 @@ from homeassistant.core import SupportsResponse
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.template import Template
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_time_changed,
@@ -191,6 +193,16 @@ async def test_flows_and_entities(news_hass, fetch):
     await hass.config_entries.options.async_configure(flow["flow_id"], {"feed": "1"})
     await hass.async_block_till_done()
     assert len(entry.options["feeds"]) == 1
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    await hass.config_entries.options.async_configure(
+        flow["flow_id"], {"next_step_id": "settings"}
+    )
+    saved = await hass.config_entries.options.async_configure(
+        flow["flow_id"], {**DEFAULTS, "ai_enabled": False, "ticker_count": 12}
+    )
+    assert saved["type"] == FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.runtime_data.settings["ticker_count"] == 12
 
 
 async def test_list_articles_includes_every_retained_rss_item(news_hass, fetch):
@@ -210,6 +222,72 @@ async def test_list_articles_includes_every_retained_rss_item(news_hass, fetch):
     assert len(entry.runtime_data.data["rss_items"]) == 5
     handler.assert_not_awaited()
     fetch.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    "primary_count, limit", [(0, 3), (1, 3), (3, 3), (1, 5), (0, None), (12, None)]
+)
+async def test_ticker_fills_from_recent_credible_articles_without_publishing_them(
+    news_hass, fetch, primary_count, limit
+):
+    hass = news_hass
+    fetch.return_value = []
+    settings = {} if limit is None else {"ticker_count": limit}
+    entry = await setup(hass, **settings)
+    handler = AsyncMock(return_value=reply())
+    register_agent(hass, handler)
+    events = []
+    hass.bus.async_listen(EVENT_PUBLISHED, events.append)
+
+    def analyzed(index, title, importance, region, *, relevant=True, age=1):
+        return replace(
+            news(index, age=age),
+            status="analyzed",
+            analysis={
+                **RESULT,
+                "title": title,
+                "importance": importance,
+                "region": region,
+                "relevant": relevant,
+            },
+        )
+
+    primary = [
+        analyzed(i, f"Ważny artykuł {i}", 4, "Mielec", age=i)
+        for i in range(1, primary_count + 1)
+    ]
+    fillers = [
+        analyzed(104, "Zmiany w komunikacji na Podkarpaciu", 2, "Podkarpacie"),
+        analyzed(105, "Nowe godziny pracy urzędów w Polsce", 2, "Polska"),
+        analyzed(106, "Wystawa w powiecie mieleckim", 1, "powiat mielecki"),
+        analyzed(107, "Mniej ważna wiadomość światowa", 4, "świat"),
+        analyzed(
+            108, "Artykuł bez wystarczających faktów", 2, "Mielec", relevant=False
+        ),
+        analyzed(109, "Archiwalna informacja", 2, "Mielec", age=72),
+    ]
+    coordinator = entry.runtime_data
+    await coordinator.history.save(
+        {row.id: row for row in primary + fillers},
+        coordinator.history.last_update,
+        None,
+    )
+    await action(hass, "refresh")
+
+    sensor = hass.states.get("sensor.local_news_important_count")
+    expected = [row.analysis["title"] for row in primary + fillers[:3]][: limit or 10]
+    if len(expected) < (limit or 10):
+        expected.append(
+            f"{dt_util.as_local(fillers[-1].when):%d.%m} · Archiwalna informacja"
+        )
+    assert sensor.state == str(primary_count)
+    assert sensor.attributes["headlines"] == expected
+    assert (
+        len(hass.states.get("sensor.local_news_latest").attributes["articles"])
+        == primary_count
+    )
+    handler.assert_not_awaited()
+    assert events == []
 
 
 async def test_agent_unavailable_while_rss_keeps_working(news_hass, fetch):
