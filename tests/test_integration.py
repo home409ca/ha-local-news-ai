@@ -46,6 +46,7 @@ RESULT = {
     "region": "Mielec",
     "category": "komunikacja",
     "is_clickbait": True,
+    "is_advertisement": False,
     "relevant": True,
 }
 
@@ -182,10 +183,12 @@ async def test_flows_and_entities(news_hass, fetch):
             "url": "https://example.org/feed",
             "enabled": True,
             "priority": 4,
+            "ticker_limit": 2,
         },
     )
     await hass.async_block_till_done()
     assert entry.options["feeds"][1]["enabled"]
+    assert entry.options["feeds"][1]["ticker_limit"] == 2
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     await hass.config_entries.options.async_configure(
         flow["flow_id"], {"next_step_id": "remove_feed"}
@@ -260,7 +263,7 @@ async def test_ticker_fills_from_recent_credible_articles_without_publishing_the
         analyzed(104, "Zmiany w komunikacji na Podkarpaciu", 2, "Podkarpacie"),
         analyzed(105, "Nowe godziny pracy urzędów w Polsce", 2, "Polska"),
         analyzed(106, "Wystawa w powiecie mieleckim", 1, "powiat mielecki"),
-        analyzed(107, "Mniej ważna wiadomość światowa", 4, "świat"),
+        analyzed(107, "Mniej ważna wiadomość światowa", 2, "świat"),
         analyzed(
             108, "Artykuł bez wystarczających faktów", 2, "Mielec", relevant=False
         ),
@@ -276,6 +279,10 @@ async def test_ticker_fills_from_recent_credible_articles_without_publishing_the
 
     sensor = hass.states.get("sensor.local_news_important_count")
     expected = [row.analysis["title"] for row in primary + fillers[:3]][: limit or 10]
+    if primary_count == 3:
+        expected = expected[:2] + [fillers[1].analysis["title"]]
+    elif primary_count == 12:
+        expected = expected[:7] + [fillers[1].analysis["title"]] + expected[7:9]
     if len(expected) < (limit or 10):
         expected.append(
             f"{dt_util.as_local(fillers[-1].when):%d.%m} · Archiwalna informacja"
@@ -288,6 +295,103 @@ async def test_ticker_fills_from_recent_credible_articles_without_publishing_the
     )
     handler.assert_not_awaited()
     assert events == []
+
+
+async def test_ticker_filters_rephrasing_and_advertisements_and_applies_source_cap(
+    news_hass, fetch
+):
+    hass = news_hass
+    fetch.return_value = []
+    capped = replace(FEED, ticker_limit=1)
+    entry = await setup(hass, feeds=[asdict(capped)], ticker_count=4)
+
+    def analyzed(index, title, region, *, source=FEED.name, ad=False):
+        return replace(
+            news(index, age=index),
+            status="analyzed",
+            source=source,
+            analysis={
+                **RESULT,
+                "title": title,
+                "region": region,
+                "importance": 3,
+                "is_advertisement": ad,
+            },
+        )
+
+    rows = [
+        analyzed(1, "Spadek zatrudnienia w Urzędzie Miejskim w Mielcu", "Mielec"),
+        analyzed(
+            2,
+            "Zmniejszenie zatrudnienia w Urzędzie Miejskim w Mielcu",
+            "Mielec",
+            source="Inny",
+        ),
+        analyzed(
+            3,
+            "Wyprzedaż z okazji Black Friday w salonie Pan Materac w Mielcu",
+            "Mielec",
+        ),
+        analyzed(
+            4, "Oferta testowa ukryta przez Gemini", "Mielec", source="Inny", ad=True
+        ),
+        analyzed(5, "Zmieniono godziny kursowania autobusów", "Mielec"),
+        analyzed(
+            6,
+            "Ostrzeżenie przed oszustwami podczas Black Friday",
+            "Polska",
+            source="Polska",
+        ),
+        analyzed(
+            7, "Zmieniono zasady ruchu lotniczego w Europie", "świat", source="Świat"
+        ),
+    ]
+    coordinator = entry.runtime_data
+    await coordinator.history.save({row.id: row for row in rows}, None, None)
+    await action(hass, "refresh")
+    headlines = hass.states.get("sensor.local_news_important_count").attributes[
+        "headlines"
+    ]
+    assert headlines == [rows[i].analysis["title"] for i in (0, 5, 6)]
+
+
+async def test_analyze_now_button_bypasses_only_the_interval(news_hass, fetch):
+    hass = news_hass
+    world_feed = Feed("RSS Świat", "https://example.com/swiat/feed", priority=1)
+    world_item = replace(
+        news(99),
+        original_title="Zamknięcie przestrzeni powietrznej w Europie",
+        description="Przewoźnicy przekierowali loty po zamknięciu części przestrzeni powietrznej.",
+        source=world_feed.name,
+        sources=(world_feed.name,),
+    )
+
+    async def download(hass, session, feed, now):
+        if feed.name == world_feed.name:
+            return [world_item]
+        return [news(number, age=number) for number in range(1, 5)]
+
+    fetch.side_effect = download
+    await setup(hass, feeds=[asdict(FEED), asdict(world_feed)], batch_size=2)
+    handler = AsyncMock(return_value=reply())
+    register_agent(hass, handler)
+    await action(hass, "analyze")
+    assert handler.await_count == 2
+    assert "powietrznej w Europie" in handler.await_args.args[0].data["text"]
+    await action(hass, "analyze")
+    assert handler.await_count == 2
+
+    await hass.services.async_call(
+        "button", "press", {"entity_id": "button.local_news_analyze_now"}, blocking=True
+    )
+    assert handler.await_count == 4
+    first_titles = [
+        call.args[0].data["text"].split("Materiał źródłowy (JSON):")[1]
+        for call in handler.await_args_list
+    ]
+    assert len(set(first_titles)) == 4
+    await action(hass, "analyze")
+    assert handler.await_count == 4
 
 
 async def test_agent_unavailable_while_rss_keeps_working(news_hass, fetch):

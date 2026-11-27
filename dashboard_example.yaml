@@ -9,6 +9,7 @@ views:
           - sensor.local_news_ai_last_analysis
           - sensor.local_news_important_count
           - sensor.local_news_critical_count
+          - button.local_news_analyze_now
       - type: markdown
         title: Najważniejsze wiadomości
         entity_id:

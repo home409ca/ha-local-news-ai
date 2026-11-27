@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-Local News AI zbiera wiadomości z RSS i Atom. Korzysta z agenta Google Gemini skonfigurowanego w Home Assistant, aby zamieniać clickbait w samodzielne polskie paski wiadomości i oceniać znaczenie wydarzeń. Domyślny obszar to Podleszany, Mielec, powiat mielecki, Podkarpacie i Polska. Wiadomości światowe trafiają do zestawienia przy ważności 5/5.
+Local News AI zbiera wiadomości z RSS i Atom. Korzysta z agenta Google Gemini skonfigurowanego w Home Assistant, aby zamieniać clickbait w samodzielne polskie paski wiadomości i oceniać znaczenie wydarzeń. Domyślny obszar to Podleszany, Mielec, powiat mielecki, Podkarpacie i Polska. Wiadomości światowe mogą trafić na pasek przy ważności od 3/5.
 
 ## Instalacja przez HACS
 
@@ -21,7 +21,7 @@ Przed publikacją możesz zainstalować integrację lokalnie. Skopiuj folder `cu
 2. W ustawieniach tego agenta wyłącz **sterowanie Home Assistant**. To odcina dostęp do sterowania urządzeniami również wtedy, gdy materiał RSS zawiera polecenia skierowane do modelu.
 3. W Local News AI wybierz tę encję w polu **Agent konwersacyjny Gemini**. Możesz też uruchomić jedynie RSS i wskazać agenta później. Wystarczy klucz skonfigurowany już w oficjalnej integracji.
 
-Aby zarządzać źródłami, wejdź w **Ustawienia → Urządzenia i usługi → Local News AI → Konfiguruj**. W menu możesz dodać, edytować lub usunąć kanał. Podaj adres publicznego RSS lub Atom, nazwę i priorytet od 1 do 5. Edycja obejmuje też przełącznik **Włączony**. Domyślne źródła zweryfikowano 26 listopada 2026 r.
+Aby zarządzać źródłami, wejdź w **Ustawienia → Urządzenia i usługi → Local News AI → Konfiguruj**. W menu możesz dodać, edytować lub usunąć kanał. Podaj adres publicznego RSS lub Atom, nazwę i priorytet od 1 do 5. Edycja obejmuje też przełącznik **Włączony**. Domyślne źródła zweryfikowano 26–27 listopada 2026 r.
 
 | Źródło | Adres kanału | Priorytet |
 | --- | --- | --- |
@@ -29,6 +29,7 @@ Aby zarządzać źródłami, wejdź w **Ustawienia → Urządzenia i usługi →
 | Urząd Miasta Mielca | `https://www.mielec.pl/feed/` | 5 |
 | RMF24 | `https://www.rmf24.pl/feed` | 2 |
 | TVN24 | `https://tvn24.pl/najnowsze.xml` | 2 |
+| RMF24 Świat | `https://www.rmf24.pl/fakty/swiat/feed` | 2 |
 
 W opcjach możesz też dodać zweryfikowany [kanał Rzeczpospolitej](https://www.rp.pl/rss_main). W polu obszaru oddziel miejsca przecinkami, zaczynając od najbliższego.
 
@@ -61,9 +62,13 @@ Integracja zapisuje próbę przed wywołaniem Gemini. Timeout, błędna odpowied
 
 Skopiuj zawartość [dashboard_example.yaml](dashboard_example.yaml) do edytora konfiguracji YAML pustego dashboardu lub dodaj obie karty do istniejącego widoku. Używa standardowych kart **Encje** i **Markdown**. Jeśli Twoje identyfikatory encji się różnią, zaktualizuj je w przykładzie.
 
-W Kiosk Satellite z wtyczką **Zdjęcia, pogoda i wiadomości 1.3.0** wpisz `Local News AI` w polu **Źródło paska wiadomości**. Paski pochodzą z atrybutu `headlines` encji `sensor.local_news_important_count`. W ustawieniach ogólnych możesz wybrać **Liczbę nagłówków na pasku** od 1 do 15 (domyślnie 10). Najpierw trafiają tam świeże wiadomości spełniające próg, następnie świeże wiadomości o niższej ważności, w tym regionalne i krajowe. Brakujące miejsca uzupełniają starsze nagłówki z historii, oznaczone datą. Jeśli w historii jest za mało trafnych wyników, pasek pokazuje tyle, ile już przeanalizowano. Wiadomości światowe nadal wymagają oceny 5. Ta funkcja dotyczy listy pasków i korzysta z zapisanych wyników, więc nie wywołuje Gemini. Nowy styl stosuje się do kolejnych analiz.
+W Kiosk Satellite z wtyczką **Zdjęcia, pogoda i wiadomości 1.3.0** wpisz `Local News AI` w polu **Źródło paska wiadomości**. Paski pochodzą z atrybutu `headlines` encji `sensor.local_news_important_count`. W ustawieniach ogólnych możesz wybrać **Liczbę nagłówków na pasku** od 1 do 15 (domyślnie 10). Najpierw trafiają tam świeże wiadomości spełniające próg, następnie świeże wiadomości o niższej ważności, w tym regionalne i krajowe. Brakujące miejsca uzupełniają starsze nagłówki z historii, oznaczone datą. Jeśli w historii jest za mało trafnych wyników, pasek pokazuje tyle, ile już przeanalizowano. Domyślne wagi to 70 dla Mielca i regionu, 20 dla Polski i 10 dla świata. Waga 0 wyłącza daną grupę. W edycji kanału można też ustawić maksymalną liczbę pasków z tego źródła (0 oznacza brak limitu). Reklamy i powtórzone nagłówki są pomijane. Ta funkcja dotyczy listy pasków i korzysta z zapisanych wyników, więc nie wywołuje Gemini. Nowy styl stosuje się do kolejnych analiz.
+
+W opcjach źródeł możesz dodać **RMF24 Świat** (`https://www.rmf24.pl/fakty/swiat/feed`). Gdy waga świata jest dodatnia, integracja przeznacza jedną pozycję w partii liczącej co najmniej dwie wiadomości na dostępny artykuł z kanału przeznaczonego dla wydarzeń światowych.
 
 ## Akcje i powiadomienia
+
+Przycisk **Analizuj teraz** (`button.local_news_analyze_now`) uruchamia jedną partię bez czekania na odstęp. Obowiązuje ustawiona liczba artykułów na cykl, a wcześniej wysłane pozycje są pomijane.
 
 - `local_news_ai.refresh` pobiera aktywne kanały RSS.
 - `local_news_ai.analyze` uruchamia analizę z zachowaniem limitu okresu i liczby artykułów.
@@ -87,8 +92,8 @@ Skopiuj [automation_example.yaml](automation_example.yaml) do edytora YAML autom
 
 1. Utwórz publiczne repozytorium GitHub `ha-local-news-ai`. Dodaj krótki opis i tematy `home-assistant`, `hacs` oraz `rss`.
 2. W [manifest.json](custom_components/local_news_ai/manifest.json) zamień `OWNER` w adresach dokumentacji i zgłoszeń na właściciela repozytorium. Dodaj rzeczywisty login opiekuna do `codeowners`. Uzupełnij właściciela praw w [LICENSE](LICENSE).
-3. Prześlij **zawartość** folderu `ha-local-news-ai` do katalogu głównego repozytorium, łącznie z `.github`. Wersja integracji to już `1.2.0`.
-4. W **Releases → Draft a new release** utwórz znacznik i wydanie `v1.2.0`. Tekst zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md). HACS pobiera pliki integracji z wydania, więc osobny plik ZIP do release jest zbędny.
+3. Prześlij **zawartość** folderu `ha-local-news-ai` do katalogu głównego repozytorium, łącznie z `.github`. Wersja integracji to już `1.3.0`.
+4. W **Releases → Draft a new release** utwórz znacznik i wydanie `v1.3.0`. Tekst zmian znajdziesz w [CHANGELOG.md](CHANGELOG.md). HACS pobiera pliki integracji z wydania, więc osobny plik ZIP do release jest zbędny.
 5. Dodaj opublikowany adres do HACS jako repozytorium niestandardowe typu **Integracja** i wykonaj próbę instalacji.
 
 Testy są uruchamiane w GitHub Actions na Linuksie. Lokalnie na Linuksie, z Pythonem 3.14, wykonaj `python -m pip install -r requirements_test.txt`, a potem `python -m pytest`. Testy zastępują odpowiedź Gemini lokalnym wynikiem.

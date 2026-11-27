@@ -2,7 +2,7 @@
 
 [Po polsku](README_PL.md)
 
-Local News AI collects RSS and Atom news in Home Assistant. It uses your existing Google Gemini conversation agent to write self-contained Polish headlines and score their importance. The default area covers Podleszany, Mielec, Mielec County, the Podkarpackie region and Poland. International stories appear at importance 5/5.
+Local News AI collects RSS and Atom news in Home Assistant. It uses your existing Google Gemini conversation agent to write self-contained Polish headlines and score their importance. The default area covers Podleszany, Mielec, Mielec County, the Podkarpackie region and Poland. World stories with importance at least 3/5 can appear in the ticker.
 
 ## Install with HACS
 
@@ -19,7 +19,7 @@ To try the integration before publishing, copy `custom_components/local_news_ai`
 
 In the official **Google Gemini** integration, choose an existing conversation agent with **Home Assistant device control disabled**. You can add another conversation agent to your existing Gemini integration if your main assistant controls devices. Choose that agent in Local News AI. It uses the credential and model already configured in Home Assistant. RSS also works while the agent is unavailable, and you can select an agent after setup.
 
-Open **Settings → Devices & services → Local News AI → Configure** to add, edit, enable, disable or remove a feed. Enter a public RSS or Atom URL and a unique source name. Priorities range from 1 to 5, with 5 the highest. These default channels were verified on 26 November 2026.
+Open **Settings → Devices & services → Local News AI → Configure** to add, edit, enable, disable or remove a feed. Enter a public RSS or Atom URL and a unique source name. Priorities range from 1 to 5, with 5 the highest. These default channels were verified on 26–27 November 2026.
 
 | Source | Feed | Priority |
 | --- | --- | --- |
@@ -27,6 +27,7 @@ Open **Settings → Devices & services → Local News AI → Configure** to add,
 | City of Mielec | `https://www.mielec.pl/feed/` | 5 |
 | RMF24 | `https://www.rmf24.pl/feed` | 2 |
 | TVN24 | `https://tvn24.pl/najnowsze.xml` | 2 |
+| RMF24 Świat | `https://www.rmf24.pl/fakty/swiat/feed` | 2 |
 
 You can also add the verified [Rzeczpospolita feed](https://www.rp.pl/rss_main) in the options. Separate places in the area setting with commas and put the closest place first.
 
@@ -59,9 +60,13 @@ The integration saves an attempt before calling Gemini. Invalid responses, timeo
 
 Copy [dashboard_example.yaml](dashboard_example.yaml) into the raw YAML editor of a new dashboard or add its two cards to an existing view. It uses built-in Entities and Markdown cards. Update any entity IDs that Home Assistant assigned differently.
 
-In Kiosk Satellite with **Zdjęcia, pogoda i wiadomości 1.3.0**, enter `Local News AI` as the ticker source. It reads the `headlines` attribute of `sensor.local_news_important_count`. Set **Number of headlines in the ticker** under general options (1–15, default 10). The ticker fills the available slots with recent analyzed items below the configured threshold, including regional and national stories. It can then use older headlines from history with their dates displayed. The ticker may be shorter when too few usable results have been analyzed. The importance-5 requirement for world news still applies. Filling the ticker uses stored results. New analyses use the new headline format.
+In Kiosk Satellite with **Zdjęcia, pogoda i wiadomości 1.3.0**, enter `Local News AI` as the ticker source. It reads the `headlines` attribute of `sensor.local_news_important_count`. Set **Number of headlines in the ticker** under general options (1–15, default 10). The ticker fills the available slots with recent analyzed items below the configured threshold, including regional and national stories. It can then use older headlines from history with their dates displayed. The ticker may be shorter when too few usable results have been analyzed. Default geographical weights are 70 for local and regional stories, 20 for Poland, and 10 for the world. A weight of 0 excludes that group. Each feed can also have a maximum number of ticker slots (0 for no cap). Advertisements and duplicate headlines are filtered. Filling the ticker uses stored results. New analyses use the new headline format.
+
+Add **RMF24 Świat** (`https://www.rmf24.pl/fakty/swiat/feed`) in feed options if it is missing. When the world weight is positive, batches with at least two candidates reserve a slot for an available article from a world feed.
 
 ## Actions and notifications
+
+Press **Analyze now** (`button.local_news_analyze_now`) to run one batch immediately. It still respects the batch size and skips articles already sent to Gemini.
 
 - `local_news_ai.refresh` fetches the enabled feeds immediately.
 - `local_news_ai.analyze` starts a batch subject to the configured interval and size limit.
@@ -81,12 +86,12 @@ Copy [automation_example.yaml](automation_example.yaml) into an automation’s Y
 - **Output quality**. Gemini’s summaries and classifications depend on the supplied evidence. Each published article retains its original title and link. One integration instance supports up to 20 feeds from public HTTP(S) addresses.
 - **Data sent to Gemini**. The official agent receives the configured area, public headline and short source text.
 
-## Publish v1.2.0
+## Publish v1.3.0
 
 1. Create a public GitHub repository named `ha-local-news-ai`. Add a short description and the topics `home-assistant`, `hacs` and `rss`.
 2. In [manifest.json](custom_components/local_news_ai/manifest.json), replace `OWNER` in the documentation and issue URLs with your GitHub account or organization. Add the maintainer’s real GitHub handle to `codeowners`. Fill in the copyright holder in [LICENSE](LICENSE).
-3. Upload the **contents** of the `ha-local-news-ai` folder to the repository root, including `.github`. The manifest version is already `1.2.0`.
-4. In **Releases → Draft a new release**, create and publish the tag `v1.2.0`. Use [CHANGELOG.md](CHANGELOG.md) for the release notes. HACS downloads the integration files from the release, so a separate release ZIP is unnecessary.
+3. Upload the **contents** of the `ha-local-news-ai` folder to the repository root, including `.github`. The manifest version is already `1.3.0`.
+4. In **Releases → Draft a new release**, create and publish the tag `v1.3.0`. Use [CHANGELOG.md](CHANGELOG.md) for the release notes. HACS downloads the integration files from the release, so a separate release ZIP is unnecessary.
 5. Add the public repository in HACS as an **Integration** and perform a test installation.
 
 The GitHub Actions workflow runs tests on Linux. To run them yourself on Linux with Python 3.14, use `python -m pip install -r requirements_test.txt` and then `python -m pytest`. Gemini’s response is mocked in the test suite.

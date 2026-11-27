@@ -4,6 +4,8 @@ import asyncio
 import logging
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from itertools import chain
+from urllib.parse import urlsplit
 
 from aiohttp import ClientError
 from homeassistant.core import callback
@@ -23,6 +25,7 @@ from .const import (
     REGIONS,
 )
 from .storage import History, identity_only, merge, prune
+from .ticker import AREAS, commercial_headline, select_articles
 
 _LOGGER = logging.getLogger(__name__)
 _RSS_ERRORS = (ClientError, OSError, TimeoutError, ValueError, rss.DownloadError)
@@ -197,8 +200,8 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
             and (len(row.description) >= 35 or self.settings["fetch_excerpt"])
         ]
 
-    async def analyze_pending(self) -> None:
-        """Analyze at most one batch with the same cooldown for manual calls."""
+    async def analyze_pending(self, *, force: bool = False) -> None:
+        """Analyze one batch, optionally bypassing the interval for the immediate button."""
         if (
             self._closed
             or self.hass.is_stopping
@@ -208,7 +211,7 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
             return
         async with self._analysis_lock:
             try:
-                await self._analyze()
+                await self._analyze(force=force)
             except (OSError, HomeAssistantError) as err:
                 self.ai_error = "history_write_failed"
                 _LOGGER.error(
@@ -216,7 +219,7 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
                 )
             self._notify()
 
-    async def _analyze(self) -> None:
+    async def _analyze(self, *, force: bool) -> None:
         if not self._storage_ok:
             self.ai_error = "history_unavailable"
             return
@@ -228,7 +231,11 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
             return
         now = datetime.now(UTC)
         last = from_iso(self.history.last_analysis)
-        if last and now - last < timedelta(minutes=self.settings["ai_interval"]):
+        if (
+            not force
+            and last
+            and now - last < timedelta(minutes=self.settings["ai_interval"])
+        ):
             return
         self.ai_error = None
         candidates = sorted(
@@ -240,8 +247,30 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
             ),
             reverse=True,
         )
+        batch = candidates[: self.settings["batch_size"]]
+        if self.settings["ticker_weight_world"] and len(batch) > 1:
+            world_sources = {
+                feed.name
+                for feed in self.feeds
+                if {"swiat", "world"}.intersection(
+                    words(f"{feed.name} {urlsplit(feed.url).path}")
+                )
+            }
+            if world_sources and not any(
+                world_sources.intersection(row.sources) for row in batch
+            ):
+                world_candidate = next(
+                    (
+                        row
+                        for row in candidates[len(batch) :]
+                        if world_sources.intersection(row.sources)
+                    ),
+                    None,
+                )
+                if world_candidate:
+                    batch[-1] = world_candidate
         started_at = None
-        for row in candidates[: self.settings["batch_size"]]:
+        for row in batch:
             if self._closed:
                 break
             evidence = row.description
@@ -319,7 +348,10 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
         return (
             row.status == "analyzed"
             and row.analysis["relevant"]
-            and (row.analysis["region"] != "świat" or row.analysis["importance"] == 5)
+            and not row.analysis.get("is_advertisement", False)
+            and not commercial_headline(row.analysis["title"])
+            and not commercial_headline(row.original_title)
+            and (row.analysis["region"] != "świat" or row.analysis["importance"] >= 3)
         )
 
     def _accepted(self, row: Article) -> bool:
@@ -353,20 +385,18 @@ class NewsCoordinator(DataUpdateCoordinator[dict]):
             (row for row in ranked if row.when < cutoff),
             (row for row in reserve if row.when < cutoff),
         )
-        headlines = []
-        seen = set()
-        for group in groups:
-            for row in group:
-                title = row.analysis["title"]
-                if title in seen:
-                    continue
-                seen.add(title)
-                if row.when < cutoff:
-                    title = f"{dt_util.as_local(row.when):%d.%m} · {title}"
-                headlines.append(title)
-                if len(headlines) == limit:
-                    return headlines
-        return headlines
+        weights = {area: self.settings[f"ticker_weight_{area}"] for area in AREAS}
+        caps = {
+            feed["name"]: feed.get("ticker_limit", 0)
+            for feed in self.settings.get("feeds", [])
+        }
+        selected = select_articles(chain.from_iterable(groups), weights, limit, caps)
+        return [
+            row.analysis["title"]
+            if row.when >= cutoff
+            else f"{dt_util.as_local(row.when):%d.%m} · {row.analysis['title']}"
+            for row in selected
+        ]
 
     def snapshot(self) -> dict:
         """Build a bounded snapshot of published articles and source status."""

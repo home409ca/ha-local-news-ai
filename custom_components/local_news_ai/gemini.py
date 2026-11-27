@@ -64,12 +64,16 @@ def validate_analysis(data: object) -> dict:
         raise ValueError("region or category")
     if any(type(data.get(key)) is not bool for key in ("is_clickbait", "relevant")):
         raise ValueError("Expected JSON booleans")
+    advert = data.get("is_advertisement", False)
+    if type(advert) is not bool:
+        raise ValueError("is_advertisement")
     return {
         "title": text("title", 180),
         "importance": importance,
         "region": region,
         "category": category,
         "is_clickbait": data["is_clickbait"],
+        "is_advertisement": advert,
         "relevant": data["relevant"],
     }
 
@@ -115,11 +119,12 @@ async def analyze(hass, agent: str, area: str, article: Article, evidence: str) 
         "importance (liczba 1–5, 1 ciekawostka, 2 małe znaczenie, 3 istotne, 4 ważne, "
         "5 zagrożenie lub wyjątkowo poważne skutki), region (jedno z: "
         f"{', '.join(REGIONS)}; wybierz zasięg wydarzenia), category (jedno z: "
-        f"{', '.join(CATEGORIES)}), is_clickbait i relevant (wartości logiczne). "
+        f"{', '.join(CATEGORIES)}), is_clickbait, is_advertisement i relevant (wartości logiczne). "
         "Daj pierwszeństwo wydarzeniom z najbliższych miejsc. Przy wystarczającej ilości faktów "
         "ustaw relevant na true także dla użytecznych wiadomości regionalnych i ogólnopolskich. "
-        "Tematy światowe pokazuj tylko "
-        "przy wyjątkowym znaczeniu (5). Jeżeli brakuje faktów potrzebnych do konkretnego nagłówka, "
+        "Oznacz is_advertisement na true dla reklam, treści sponsorowanych, ofert i wyprzedaży. "
+        "Zwykła informacja konsumencka nie jest reklamą. Użyteczna wiadomość globalna "
+        "może otrzymać 3–5. Jeżeli brakuje faktów potrzebnych do konkretnego nagłówka, "
         f"ustaw relevant na false.\nMateriał źródłowy (JSON):\n{source}"
     )
     try:

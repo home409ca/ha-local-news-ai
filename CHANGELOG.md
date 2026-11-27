@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Add configurable regional, national and international ticker weights and per-feed limits.
+- Filter advertisements and near-duplicate headlines.
+- Add a manual Analyze now button that can start one batch immediately.
+
 ## 1.2.0
 
 - Fill the Kiosk Satellite ticker to a configurable target of 1–15 headlines using stored analyses, with dates on older items.

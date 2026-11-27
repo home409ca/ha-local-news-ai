@@ -18,6 +18,7 @@
       "duplicate_name": "This source name is already in use.",
       "duplicate_feed": "This feed is already configured.",
       "invalid_area": "Enter an area of up to 240 characters.",
+      "invalid_ticker_weights": "Set at least one geographical weight above zero.",
       "invalid_number": "Enter a whole number within the allowed range.",
       "agent_is_not_google_gemini": "Select a Google Gemini conversation entity.",
       "disable_device_control_for_agent": "Disable Home Assistant control in the selected Gemini agent."
@@ -49,6 +50,9 @@
           "history_days": "History retention",
           "max_age": "Maximum article age for AI",
           "batch_size": "Maximum articles per AI batch",
+          "ticker_weight_local": "Weight for local and regional stories",
+          "ticker_weight_poland": "Weight for Polish national stories",
+          "ticker_weight_world": "Weight for world stories",
           "ticker_count": "Number of headlines in the ticker",
           "min_importance": "Minimum importance for publication"
         }
@@ -59,6 +63,7 @@
           "name": "Source name",
           "url": "RSS or Atom URL",
           "enabled": "Enabled",
+          "ticker_limit": "Maximum ticker headlines from this feed (0 for no cap)",
           "priority": "Source priority (5 is highest)"
         }
       },
@@ -74,6 +79,7 @@
           "name": "Source name",
           "url": "RSS or Atom URL",
           "enabled": "Enabled",
+          "ticker_limit": "Maximum ticker headlines from this feed (0 for no cap)",
           "priority": "Source priority (5 is highest)"
         }
       },
@@ -90,6 +96,7 @@
       "duplicate_name": "This source name is already in use.",
       "duplicate_feed": "This feed is already configured.",
       "invalid_area": "Enter an area of up to 240 characters.",
+      "invalid_ticker_weights": "Set at least one geographical weight above zero.",
       "invalid_number": "Enter a whole number within the allowed range.",
       "agent_is_not_google_gemini": "Select a Google Gemini conversation entity.",
       "disable_device_control_for_agent": "Disable Home Assistant control in the selected Gemini agent."
@@ -116,6 +123,7 @@
         "name": "Last Gemini batch"
       }
     },
+    "button": {"analyze_now": {"name": "Analyze now"}},
     "binary_sensor": {
       "critical": {
         "name": "Critical local news"

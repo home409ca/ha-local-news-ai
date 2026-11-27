@@ -18,6 +18,7 @@
       "duplicate_name": "Ta nazwa źródła jest już używana.",
       "duplicate_feed": "Ten kanał jest już skonfigurowany.",
       "invalid_area": "Wpisz obszar zainteresowania o długości do 240 znaków.",
+      "invalid_ticker_weights": "Ustaw przynajmniej jedną wagę geograficzną powyżej zera.",
       "invalid_number": "Wpisz liczbę całkowitą z dozwolonego zakresu.",
       "agent_is_not_google_gemini": "Wybierz encję konwersacyjną Google Gemini.",
       "disable_device_control_for_agent": "Wyłącz sterowanie Home Assistant w wybranym agencie Gemini."
@@ -49,6 +50,9 @@
           "history_days": "Czas przechowywania historii",
           "max_age": "Maksymalny wiek artykułu do analizy",
           "batch_size": "Maksymalna liczba artykułów w cyklu AI",
+          "ticker_weight_local": "Waga wiadomości lokalnych i regionalnych",
+          "ticker_weight_poland": "Waga wiadomości z Polski",
+          "ticker_weight_world": "Waga wiadomości ze świata",
           "ticker_count": "Liczba nagłówków na pasku",
           "min_importance": "Minimalna ważność do publikacji"
         }
@@ -59,6 +63,7 @@
           "name": "Nazwa źródła",
           "url": "Adres RSS lub Atom",
           "enabled": "Włączony",
+          "ticker_limit": "Maksymalna liczba pasków z tego źródła (0 oznacza brak limitu)",
           "priority": "Priorytet źródła (5 to najwyższy)"
         }
       },
@@ -74,6 +79,7 @@
           "name": "Nazwa źródła",
           "url": "Adres RSS lub Atom",
           "enabled": "Włączony",
+          "ticker_limit": "Maksymalna liczba pasków z tego źródła (0 oznacza brak limitu)",
           "priority": "Priorytet źródła (5 to najwyższy)"
         }
       },
@@ -90,6 +96,7 @@
       "duplicate_name": "Ta nazwa źródła jest już używana.",
       "duplicate_feed": "Ten kanał jest już skonfigurowany.",
       "invalid_area": "Wpisz obszar zainteresowania o długości do 240 znaków.",
+      "invalid_ticker_weights": "Ustaw przynajmniej jedną wagę geograficzną powyżej zera.",
       "invalid_number": "Wpisz liczbę całkowitą z dozwolonego zakresu.",
       "agent_is_not_google_gemini": "Wybierz encję konwersacyjną Google Gemini.",
       "disable_device_control_for_agent": "Wyłącz sterowanie Home Assistant w wybranym agencie Gemini."
@@ -116,6 +123,7 @@
         "name": "Ostatni cykl Gemini"
       }
     },
+    "button": {"analyze_now": {"name": "Analizuj teraz"}},
     "binary_sensor": {
       "critical": {
         "name": "Krytyczne wiadomości"

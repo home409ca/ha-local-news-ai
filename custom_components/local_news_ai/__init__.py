@@ -6,7 +6,7 @@ from .coordinator import NewsCoordinator
 from .services import register_services
 from .storage import History
 
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
 
 
 async def async_setup(hass, config):

@@ -90,6 +90,7 @@ class Feed:
     url: str
     enabled: bool = True
     priority: int = 3
+    ticker_limit: int = 0
 
 
 @dataclass(frozen=True, slots=True)

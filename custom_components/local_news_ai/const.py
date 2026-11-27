@@ -12,6 +12,9 @@ DEFAULTS = {
     "history_days": 30,
     "min_importance": 3,
     "ticker_count": 10,
+    "ticker_weight_local": 70,
+    "ticker_weight_poland": 20,
+    "ticker_weight_world": 10,
     "max_age": 48,
     "area": "Podleszany, Mielec, powiat mielecki, Podkarpacie, Polska",
     "ai_enabled": True,
@@ -25,6 +28,9 @@ SETTING_RANGES = {
     "history_days": (1, 30),
     "min_importance": (1, 5),
     "ticker_count": (1, MAX_DISPLAY),
+    "ticker_weight_local": (0, 100),
+    "ticker_weight_poland": (0, 100),
+    "ticker_weight_world": (0, 100),
     "max_age": (1, 168),
 }
 MAX_FEEDS = 20

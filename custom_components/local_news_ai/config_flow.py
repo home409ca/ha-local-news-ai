@@ -18,15 +18,25 @@ from homeassistant.helpers.selector import (
 )
 
 from .articles import Feed, canonical_url
-from .const import DEFAULTS, DOMAIN, GEMINI_PLATFORM, MAX_FEEDS, NAME, SETTING_RANGES
+from .const import (
+    DEFAULTS,
+    DOMAIN,
+    GEMINI_PLATFORM,
+    MAX_DISPLAY,
+    MAX_FEEDS,
+    NAME,
+    SETTING_RANGES,
+)
 from .gemini import agent_error
 from .rss import public_url
+from .ticker import AREAS
 
 DEFAULT_FEEDS = (
     Feed("Hej.Mielec", "https://hej.mielec.pl/pl/rss.xml", priority=5),
     Feed("Urząd Miasta Mielca", "https://www.mielec.pl/feed/", priority=5),
     Feed("RMF24", "https://www.rmf24.pl/feed", priority=2),
     Feed("TVN24", "https://tvn24.pl/najnowsze.xml", priority=2),
+    Feed("RMF24 Świat", "https://www.rmf24.pl/fakty/swiat/feed", priority=2),
 )
 
 
@@ -160,6 +170,8 @@ class NewsOptionsFlow(OptionsFlowWithReload):
                 errors["agent"] = issue
             if not 1 <= len(user_input["area"].strip()) <= 240:
                 errors["area"] = "invalid_area"
+            if not any(user_input[f"ticker_weight_{area}"] for area in AREAS):
+                errors["base"] = "invalid_ticker_weights"
             for key, (low, high) in SETTING_RANGES.items():
                 if not low <= user_input[key] <= high or user_input[key] % 1:
                     errors[key] = "invalid_number"
@@ -230,6 +242,7 @@ class NewsOptionsFlow(OptionsFlowWithReload):
                 probatio.Required("url"): TextSelector(),
                 probatio.Required("enabled"): BooleanSelector(),
                 probatio.Required("priority"): _number(1, 5),
+                probatio.Optional("ticker_limit", default=0): _number(0, MAX_DISPLAY),
             }
         )
         errors = {}
@@ -255,8 +268,13 @@ class NewsOptionsFlow(OptionsFlowWithReload):
             priority = values["priority"]
             if not 1 <= priority <= 5 or priority % 1:
                 errors["priority"] = "invalid_number"
+            ticker_limit = values["ticker_limit"]
+            if not 0 <= ticker_limit <= MAX_DISPLAY or ticker_limit % 1:
+                errors["ticker_limit"] = "invalid_number"
             if not errors:
-                feed = asdict(Feed(name, url, values["enabled"], int(priority)))
+                feed = asdict(
+                    Feed(name, url, values["enabled"], int(priority), int(ticker_limit))
+                )
                 if index is None:
                     feeds.append(feed)
                 else:
